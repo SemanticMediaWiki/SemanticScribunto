@@ -192,7 +192,7 @@ class LuaAskResultProcessorTest extends TestCase {
 			->willReturn( $type );
 
 		$this->$expects(
-			$instance->getValueFromDataValue( $dataValue )
+			$instance->getValueFromDataValue( $dataValue, null )
 		);
 	}
 

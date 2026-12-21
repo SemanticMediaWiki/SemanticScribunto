@@ -1,0 +1,80 @@
+{
+	"description": "Test `mw.smw.ask` with the `link` parameter (#113)",
+	"setup": [
+		{
+			"namespace": "SMW_NS_PROPERTY",
+			"page": "Has page",
+			"contents": "[[Has type::Page]]"
+		},
+		{
+			"namespace": "NS_MODULE",
+			"page": "smw",
+			"contents": {
+				"import-from": "/../Fixtures/module.smw.lua"
+			}
+		},
+		{
+			"page": "Scribunto/ask/007/0",
+			"contents": "[[Has page::Scribunto/ask/007/value]] [[Category:ask-007]]"
+		},
+		{
+			"page": "Scribunto/ask/007/Q.0",
+			"contents": "{{#invoke:smw|ask|[[Category:ask-007]]|?Has page|mainlabel=page|link=none}}"
+		},
+		{
+			"page": "Scribunto/ask/007/Q.1",
+			"contents": "{{#invoke:smw|ask|[[Category:ask-007]]|?Has page|mainlabel=page|link=subject}}"
+		},
+		{
+			"page": "Scribunto/ask/007/Q.2",
+			"contents": "{{#invoke:smw|ask|[[Category:ask-007]]|?Has page|mainlabel=page}}"
+		}
+	],
+	"tests": [
+		{
+			"type": "parser",
+			"about": "#0 link=none returns the result page and its values without links",
+			"subject": "Scribunto/ask/007/Q.0",
+			"assert-output": {
+				"to-contain": [
+					"<li> page: Scribunto/ask/007/0</li>",
+					"<li> Has page: Scribunto/ask/007/value</li>"
+				]
+			}
+		},
+		{
+			"type": "parser",
+			"about": "#1 link=subject links the result page only",
+			"subject": "Scribunto/ask/007/Q.1",
+			"assert-output": {
+				"to-contain": [
+					">Scribunto/ask/007/0</a>",
+					"<li> Has page: Scribunto/ask/007/value</li>"
+				]
+			}
+		},
+		{
+			"type": "parser",
+			"about": "#2 without a link parameter the result page and its values are linked",
+			"subject": "Scribunto/ask/007/Q.2",
+			"assert-output": {
+				"to-contain": [
+					">Scribunto/ask/007/0</a>",
+					">Scribunto/ask/007/value</a>"
+				]
+			}
+		}
+	],
+	"settings": {
+		"wgContLang": "en",
+		"wgLang": "en",
+		"smwgPageSpecialProperties": [
+			"_MDAT"
+		]
+	},
+	"meta": {
+		"version": "1",
+		"is-incomplete": false,
+		"debug": false
+	}
+}

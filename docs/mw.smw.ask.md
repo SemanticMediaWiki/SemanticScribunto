@@ -3,8 +3,6 @@
 With `mw.smw.ask` you can execute an smw query. It returns the result as a lua table for direct use in modules.
 For available parameters, please consult the [Semantic Media Wiki documentation hub][smwdoc].
 
-A notable difference is that the parameter `link` is not supported at the moment.
-
 Please see the [return format below](#result) for the difference between this and [`mw.smw.getQueryResult`](mw.smw.getQueryResult.md).
 
 This is a sample call:
@@ -117,7 +115,7 @@ local result = mw.smw.ask{
     },
 }
 -- please note the unlinking of properties 'page authors', and mainlabel '?' by using the #- operator
--- note also: unlinking via parameter link is not supported at this point
+-- to return all values without links, use the parameter link = 'none'
 ```
 
 This function is meant to be used inside lua modules and should not be directly exposed to #invoke.
