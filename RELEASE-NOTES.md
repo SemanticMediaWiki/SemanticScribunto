@@ -1,5 +1,12 @@
 This file contains the RELEASE-NOTES of the **Semantic Scribunto** (a.k.a. SSC) extension.
 
+## 3.1.0
+
+Released on December 20, 2026.
+
+* Added support for the `link` parameter in `mw.smw.ask`.
+* Fixed `mw.smw.ask` numbering columns without a label from 2 instead of 1.
+
 ## 3.0.0
 
 Released on June 8, 2026.
