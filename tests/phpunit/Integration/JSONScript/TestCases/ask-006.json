@@ -1,0 +1,79 @@
+{
+	"description": "Test `mw.smw.ask` numbers columns without a label from 1 (Issue #136)",
+	"setup": [
+		{
+			"namespace": "SMW_NS_PROPERTY",
+			"page": "Has text",
+			"contents": "[[Has type::Text]]"
+		},
+		{
+			"namespace": "SMW_NS_PROPERTY",
+			"page": "Has number",
+			"contents": "[[Has type::Number]]"
+		},
+		{
+			"namespace": "NS_MODULE",
+			"page": "smw",
+			"contents": {
+				"import-from": "/../Fixtures/module.smw.lua"
+			}
+		},
+		{
+			"page": "Scribunto/ask/006/0",
+			"contents": "[[Has text::first page]] [[Has number::23]] [[Category:ask-006]]"
+		},
+		{
+			"page": "Scribunto/ask/006/1",
+			"contents": "[[Has text::second page]] [[Has number::42]] [[Category:ask-006]]"
+		},
+		{
+			"page": "Scribunto/ask/006/Q.0",
+			"contents": "{{#invoke:smw|ask|[[Category:ask-006]]|?Has text=|?Has number=|mainlabel=-}}"
+		},
+		{
+			"page": "Scribunto/ask/006/Q.1",
+			"contents": "{{#invoke:smw|ask|[[Category:ask-006]]|?Has text}}"
+		}
+	],
+	"tests": [
+		{
+			"type": "parser",
+			"about": "#0 columns with an empty label are numbered from 1 in every row",
+			"subject": "Scribunto/ask/006/Q.0",
+			"assert-output": {
+				"to-contain": [
+					"<li> 1: first page</li>",
+					"<li> 2: 23</li>",
+					"<li> 1: second page</li>",
+					"<li> 2: 42</li>"
+				]
+			}
+		},
+		{
+			"type": "parser",
+			"about": "#1 the page column is number 1 when `mainlabel` is not set",
+			"subject": "Scribunto/ask/006/Q.1",
+			"assert-output": {
+				"to-contain": [
+					"<li> 1: ",
+					"<li> Has text: first page</li>"
+				],
+				"not-contain": [
+					"<li> 2: "
+				]
+			}
+		}
+	],
+	"settings": {
+		"wgContLang": "en",
+		"wgLang": "en",
+		"smwgPageSpecialProperties": [
+			"_MDAT"
+		]
+	},
+	"meta": {
+		"version": "1",
+		"is-incomplete": false,
+		"debug": false
+	}
+}
