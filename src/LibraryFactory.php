@@ -55,9 +55,11 @@ class LibraryFactory {
 
 		QueryProcessor::addThisPrintout( $printouts, $parameters );
 
+		$processedParameters = QueryProcessor::getProcessedParams( $parameters, $printouts );
+
 		$query = QueryProcessor::createQuery(
 			$queryString,
-			QueryProcessor::getProcessedParams( $parameters, $printouts ),
+			$processedParameters,
 			QueryContext::INLINE_QUERY,
 			'',
 			$printouts
@@ -66,6 +68,8 @@ class LibraryFactory {
 		if ( defined( Query::class . '::PROC_CONTEXT' ) ) {
 			$query->setOption( Query::PROC_CONTEXT, 'SSC.LibraryFactory' );
 		}
+
+		$query->setOption( LuaAskResultProcessor::LINK_OPTION, $processedParameters['link']->getValue() );
 
 		return $this->store->getQueryResult( $query );
 	}

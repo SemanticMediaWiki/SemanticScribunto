@@ -22,6 +22,11 @@ use SMW\Query\Result\ResultArray;
 class LuaAskResultProcessor {
 
 	/**
+	 * Query option holding the `link` parameter of the ask call: `all`, `subject` or `none`.
+	 */
+	public const LINK_OPTION = 'ssc.link';
+
+	/**
 	 * Cached representations of "true" — shared across all processor instances
 	 * within a request because the message bundle is request-stable.
 	 */
@@ -110,16 +115,19 @@ class LuaAskResultProcessor {
 	 * @return array array ( int|string, array )
 	 */
 	public function getDataFromResultArray( ResultArray $resultArray ) {
-		// first, extract the key (label), if any
-		$key = $this->getKeyFromPrintRequest( $resultArray->getPrintRequest() );
+		$printRequest = $resultArray->getPrintRequest();
 
+		// first, extract the key (label), if any
+		$key = $this->getKeyFromPrintRequest( $printRequest );
+
+		$linker = $this->getLinkerForPrintRequest( $printRequest );
 		$resultArrayData = [];
 
 		// then get all data that is stored in this printRequest / query field
 		/** @var DataValue $dataValue */
 		while ( ( $dataValue = $resultArray->getNextDataValue() ) !== false ) {
 
-			$resultArrayData[] = $this->getValueFromDataValue( $dataValue );
+			$resultArrayData[] = $this->getValueFromDataValue( $dataValue, $linker );
 		}
 
 		$resultArrayData = $this->extractLuaDataFromDVData( $resultArrayData );
@@ -149,15 +157,24 @@ class LuaAskResultProcessor {
 		return $label;
 	}
 
+	private function getLinkerForPrintRequest( PrintRequest $printRequest ): ?Linker {
+		return match ( $this->queryResult->getQuery()->getOption( self::LINK_OPTION ) ) {
+			'none' => null,
+			'subject' => $printRequest->isMode( PrintRequest::PRINT_THIS ) ? $this->linker : null,
+			default => $this->linker,
+		};
+	}
+
 	/**
 	 * Extracts the data of a single value of the current printRequest / query field
 	 * The value is formatted according to the type of the property
 	 *
 	 * @param DataValue $dataValue
+	 * @param Linker|null $linker null returns the value without links
 	 *
 	 * @return mixed
 	 */
-	public function getValueFromDataValue( DataValue $dataValue ) {
+	public function getValueFromDataValue( DataValue $dataValue, ?Linker $linker ) {
 		switch ( $dataValue->getTypeID() ) {
 			case '_boo':
 				// boolean value found, convert it
@@ -170,8 +187,7 @@ class LuaAskResultProcessor {
 				$value = ( $value == (int)$value ) ? intval( $value ) : $value;
 				break;
 			default:
-				# FIXME ignores parameter link=none|subject
-				$value = $dataValue->getShortText( SMW_OUTPUT_WIKI, $this->linker );
+				$value = $dataValue->getShortText( SMW_OUTPUT_WIKI, $linker );
 		}
 
 		return $value;
