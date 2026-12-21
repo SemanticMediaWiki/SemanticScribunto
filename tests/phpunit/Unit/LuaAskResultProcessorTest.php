@@ -270,15 +270,23 @@ class LuaAskResultProcessorTest extends TestCase {
 	 * Constructs a mock {@see ResultArray}
 	 */
 	private function constructResultArray() {
+		$printRequest = $this->constructPrintRequest();
+
+		$printRequest->expects( $this->any() )
+			->method( 'getLabel' )
+			->willReturn( 'Has number' );
+
+		$printRequest->expects( $this->any() )
+			->method( 'getText' )
+			->willReturn( 'Has number' );
+
 		$resultArray = $this->getMockBuilder( ResultArray::class )
 			->disableOriginalConstructor()
 			->getMock();
 
 		$resultArray->expects( $this->any() )
 			->method( 'getPrintRequest' )
-			->willReturn(
-				$this->constructPrintRequest()
-			);
+			->willReturn( $printRequest );
 
 		$resultArray->expects( $this->any() )
 			->method( 'getNextDataValue' )
