@@ -1,0 +1,73 @@
+{
+	"description": "Test `mw.smw.ask` with property chain printouts (Issue #137)",
+	"setup": [
+		{
+			"namespace": "SMW_NS_PROPERTY",
+			"page": "Has name",
+			"contents": "[[Has type::Text]]"
+		},
+		{
+			"namespace": "SMW_NS_PROPERTY",
+			"page": "Has editor",
+			"contents": "[[Has type::Page]]"
+		},
+		{
+			"namespace": "NS_MODULE",
+			"page": "smw",
+			"contents": {
+				"import-from": "/../Fixtures/module.smw.lua"
+			}
+		},
+		{
+			"page": "Scribunto/ask/008/editor",
+			"contents": "[[Has name::Edna]]"
+		},
+		{
+			"page": "Scribunto/ask/008/article",
+			"contents": "[[Has name::On chains]] [[Has editor::Scribunto/ask/008/editor]] [[Category:Ask-008]]"
+		},
+		{
+			"page": "Scribunto/ask/008/Q.0",
+			"contents": "{{#invoke:smw|ask|[[Category:Ask-008]]|?Has editor.Has name|mainlabel=-}}"
+		},
+		{
+			"page": "Scribunto/ask/008/Q.1",
+			"contents": "{{#invoke:smw|ask|[[Category:Ask-008]]|?Has name|?Has editor.Has name=Editor name|mainlabel=-}}"
+		}
+	],
+	"tests": [
+		{
+			"type": "parser",
+			"about": "#0 unlabelled chain is indexed by the name of its last property",
+			"subject": "Scribunto/ask/008/Q.0",
+			"assert-output": {
+				"to-contain": [
+					"<li> Has name: Edna</li>"
+				]
+			}
+		},
+		{
+			"type": "parser",
+			"about": "#1 labelled chain is returned next to the page's own value of the same property",
+			"subject": "Scribunto/ask/008/Q.1",
+			"assert-output": {
+				"to-contain": [
+					"<li> Has name: On chains</li>",
+					"<li> Editor name: Edna</li>"
+				]
+			}
+		}
+	],
+	"settings": {
+		"wgContLang": "en",
+		"wgLang": "en",
+		"smwgPageSpecialProperties": [
+			"_MDAT"
+		]
+	},
+	"meta": {
+		"version": "1",
+		"is-incomplete": false,
+		"debug": false
+	}
+}
