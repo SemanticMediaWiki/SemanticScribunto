@@ -25,7 +25,6 @@ class ConvertArrayToLuaTableTest extends TestCase {
 		$instance = ( new ReflectionClass( ScribuntoLuaLibrary::class ) )
 			->newInstanceWithoutConstructor();
 		$method = new ReflectionMethod( ScribuntoLuaLibrary::class, 'convertArrayToLuaTable' );
-		$method->setAccessible( true );
 		return $method->invoke( $instance, $input );
 	}
 
