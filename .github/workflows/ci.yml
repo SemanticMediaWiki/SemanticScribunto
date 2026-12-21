@@ -51,7 +51,7 @@ jobs:
             experimental: false
           - mediawiki_version: '1.46'
             smw_version: dev-master
-            scribunto_version: REL1_45
+            scribunto_version: REL1_46
             php_version: 8.4
             database_type: mysql
             database_image: "mariadb:12.3"
